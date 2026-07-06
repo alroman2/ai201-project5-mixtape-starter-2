@@ -1,0 +1,236 @@
+INFO:sqlalchemy.engine.Engine:BEGIN (implicit)
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("friendships")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA temp.table_info("friendships")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("song_tags")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA temp.table_info("song_tags")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("playlist_entries")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA temp.table_info("playlist_entries")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("user")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA temp.table_info("user")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("tag")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA temp.table_info("tag")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("song")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA temp.table_info("song")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("listening_event")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA temp.table_info("listening_event")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("rating")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA temp.table_info("rating")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("playlist")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA temp.table_info("playlist")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("notification")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA temp.table_info("notification")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:
+CREATE TABLE user (
+	id VARCHAR(36) NOT NULL, 
+	username VARCHAR(64) NOT NULL, 
+	email VARCHAR(120) NOT NULL, 
+	listening_streak INTEGER, 
+	last_listened_at DATETIME, 
+	created_at DATETIME, 
+	PRIMARY KEY (id), 
+	UNIQUE (username), 
+	UNIQUE (email)
+)
+
+
+INFO:sqlalchemy.engine.Engine:[no key 0.00004s] ()
+INFO:sqlalchemy.engine.Engine:
+CREATE TABLE tag (
+	id VARCHAR(36) NOT NULL, 
+	name VARCHAR(64) NOT NULL, 
+	PRIMARY KEY (id), 
+	UNIQUE (name)
+)
+
+
+INFO:sqlalchemy.engine.Engine:[no key 0.00004s] ()
+INFO:sqlalchemy.engine.Engine:
+CREATE TABLE friendships (
+	user_id VARCHAR(36) NOT NULL, 
+	friend_id VARCHAR(36) NOT NULL, 
+	PRIMARY KEY (user_id, friend_id), 
+	FOREIGN KEY(user_id) REFERENCES user (id), 
+	FOREIGN KEY(friend_id) REFERENCES user (id)
+)
+
+
+INFO:sqlalchemy.engine.Engine:[no key 0.00004s] ()
+INFO:sqlalchemy.engine.Engine:
+CREATE TABLE song (
+	id VARCHAR(36) NOT NULL, 
+	title VARCHAR(200) NOT NULL, 
+	artist VARCHAR(200) NOT NULL, 
+	album VARCHAR(200), 
+	genre VARCHAR(100), 
+	shared_by VARCHAR(36) NOT NULL, 
+	shared_at DATETIME, 
+	share_note TEXT, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(shared_by) REFERENCES user (id)
+)
+
+
+INFO:sqlalchemy.engine.Engine:[no key 0.00004s] ()
+INFO:sqlalchemy.engine.Engine:
+CREATE TABLE playlist (
+	id VARCHAR(36) NOT NULL, 
+	name VARCHAR(200) NOT NULL, 
+	created_by VARCHAR(36) NOT NULL, 
+	created_at DATETIME, 
+	is_collaborative BOOLEAN, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(created_by) REFERENCES user (id)
+)
+
+
+INFO:sqlalchemy.engine.Engine:[no key 0.00004s] ()
+INFO:sqlalchemy.engine.Engine:
+CREATE TABLE notification (
+	id VARCHAR(36) NOT NULL, 
+	user_id VARCHAR(36) NOT NULL, 
+	notification_type VARCHAR(64) NOT NULL, 
+	body TEXT NOT NULL, 
+	created_at DATETIME, 
+	read BOOLEAN, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(user_id) REFERENCES user (id)
+)
+
+
+INFO:sqlalchemy.engine.Engine:[no key 0.00006s] ()
+INFO:sqlalchemy.engine.Engine:
+CREATE TABLE song_tags (
+	song_id VARCHAR(36) NOT NULL, 
+	tag_id VARCHAR(36) NOT NULL, 
+	PRIMARY KEY (song_id, tag_id), 
+	FOREIGN KEY(song_id) REFERENCES song (id), 
+	FOREIGN KEY(tag_id) REFERENCES tag (id)
+)
+
+
+INFO:sqlalchemy.engine.Engine:[no key 0.00004s] ()
+INFO:sqlalchemy.engine.Engine:
+CREATE TABLE playlist_entries (
+	playlist_id VARCHAR(36) NOT NULL, 
+	song_id VARCHAR(36) NOT NULL, 
+	position INTEGER NOT NULL, 
+	added_by VARCHAR(36) NOT NULL, 
+	added_at DATETIME, 
+	PRIMARY KEY (playlist_id, song_id), 
+	FOREIGN KEY(playlist_id) REFERENCES playlist (id), 
+	FOREIGN KEY(song_id) REFERENCES song (id), 
+	FOREIGN KEY(added_by) REFERENCES user (id)
+)
+
+
+INFO:sqlalchemy.engine.Engine:[no key 0.00003s] ()
+INFO:sqlalchemy.engine.Engine:
+CREATE TABLE listening_event (
+	id VARCHAR(36) NOT NULL, 
+	user_id VARCHAR(36) NOT NULL, 
+	song_id VARCHAR(36) NOT NULL, 
+	listened_at DATETIME, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(user_id) REFERENCES user (id), 
+	FOREIGN KEY(song_id) REFERENCES song (id)
+)
+
+
+INFO:sqlalchemy.engine.Engine:[no key 0.00005s] ()
+INFO:sqlalchemy.engine.Engine:
+CREATE TABLE rating (
+	id VARCHAR(36) NOT NULL, 
+	user_id VARCHAR(36) NOT NULL, 
+	song_id VARCHAR(36) NOT NULL, 
+	score INTEGER NOT NULL, 
+	rated_at DATETIME, 
+	PRIMARY KEY (id), 
+	CONSTRAINT unique_user_song_rating UNIQUE (user_id, song_id), 
+	FOREIGN KEY(user_id) REFERENCES user (id), 
+	FOREIGN KEY(song_id) REFERENCES song (id)
+)
+
+
+INFO:sqlalchemy.engine.Engine:[no key 0.00003s] ()
+INFO:sqlalchemy.engine.Engine:COMMIT
+INFO:sqlalchemy.engine.Engine:BEGIN (implicit)
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("friendships")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("song_tags")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("playlist_entries")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("user")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("tag")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("song")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("listening_event")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("rating")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("playlist")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:PRAGMA main.table_info("notification")
+INFO:sqlalchemy.engine.Engine:[raw sql] ()
+INFO:sqlalchemy.engine.Engine:COMMIT
+INFO:sqlalchemy.engine.Engine:BEGIN (implicit)
+INFO:sqlalchemy.engine.Engine:INSERT INTO user (id, username, email, listening_streak, last_listened_at, created_at) VALUES (?, ?, ?, ?, ?, ?)
+INFO:sqlalchemy.engine.Engine:[generated in 0.00014s] ('a0610fc7-ab43-44e8-b8d7-70bc7529fd3d', 'x', 'x@e.com', 0, None, '2026-07-03 02:03:18.386365')
+INFO:sqlalchemy.engine.Engine:INSERT INTO tag (id, name) VALUES (?, ?), (?, ?), (?, ?)
+INFO:sqlalchemy.engine.Engine:[generated in 0.00007s (insertmanyvalues) 1/1 (unordered)] ('6275b02b-6522-4f57-956e-213926885781', 'rap', '0c9c75af-1053-422f-8ce1-8ff73fd307e1', 'hip-hop', 'e1de5100-ebce-4d4f-82cf-a6faee623737', 'boom bap')
+INFO:sqlalchemy.engine.Engine:INSERT INTO song (id, title, artist, album, genre, shared_by, shared_at, share_note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+INFO:sqlalchemy.engine.Engine:[generated in 0.00009s] ('0f120e97-ed38-47ad-b97b-1759c8e171f3', 'Crown Heights Anthem', 'Borough Kings', None, 'rap', 'a0610fc7-ab43-44e8-b8d7-70bc7529fd3d', '2026-07-03 02:03:18.387767', None)
+INFO:sqlalchemy.engine.Engine:SELECT tag.id AS tag_id, tag.name AS tag_name 
+FROM tag 
+WHERE tag.name = ?
+ LIMIT ? OFFSET ?
+INFO:sqlalchemy.engine.Engine:[generated in 0.00007s] ('rap', 1, 0)
+INFO:sqlalchemy.engine.Engine:INSERT INTO song_tags (song_id, tag_id) VALUES (?, ?)
+INFO:sqlalchemy.engine.Engine:[generated in 0.00006s] ('0f120e97-ed38-47ad-b97b-1759c8e171f3', '6275b02b-6522-4f57-956e-213926885781')
+INFO:sqlalchemy.engine.Engine:SELECT tag.id AS tag_id, tag.name AS tag_name 
+FROM tag 
+WHERE tag.name = ?
+ LIMIT ? OFFSET ?
+INFO:sqlalchemy.engine.Engine:[cached since 0.0007521s ago] ('hip-hop', 1, 0)
+INFO:sqlalchemy.engine.Engine:INSERT INTO song_tags (song_id, tag_id) VALUES (?, ?)
+INFO:sqlalchemy.engine.Engine:[cached since 0.0004991s ago] ('0f120e97-ed38-47ad-b97b-1759c8e171f3', '0c9c75af-1053-422f-8ce1-8ff73fd307e1')
+INFO:sqlalchemy.engine.Engine:SELECT tag.id AS tag_id, tag.name AS tag_name 
+FROM tag 
+WHERE tag.name = ?
+ LIMIT ? OFFSET ?
+INFO:sqlalchemy.engine.Engine:[cached since 0.001133s ago] ('boom bap', 1, 0)
+INFO:sqlalchemy.engine.Engine:INSERT INTO song_tags (song_id, tag_id) VALUES (?, ?)
+INFO:sqlalchemy.engine.Engine:[cached since 0.0008479s ago] ('0f120e97-ed38-47ad-b97b-1759c8e171f3', 'e1de5100-ebce-4d4f-82cf-a6faee623737')
+INFO:sqlalchemy.engine.Engine:COMMIT
+INFO:sqlalchemy.engine.Engine:BEGIN (implicit)
+INFO:sqlalchemy.engine.Engine:SELECT song.id AS song_id, song.title AS song_title, song.artist AS song_artist, song.album AS song_album, song.genre AS song_genre, song.shared_by AS song_shared_by, song.shared_at AS song_shared_at, song.share_note AS song_share_note 
+FROM song LEFT OUTER JOIN song_tags ON song.id = song_tags.song_id 
+WHERE lower(song.title) LIKE lower(?) OR lower(song.artist) LIKE lower(?)
+INFO:sqlalchemy.engine.Engine:[generated in 0.00006s] ('%Crown%', '%Crown%')
+INFO:sqlalchemy.engine.Engine:SELECT tag.id AS tag_id, tag.name AS tag_name, anon_1.song_id AS anon_1_song_id 
+FROM (SELECT song.id AS song_id 
+FROM song LEFT OUTER JOIN song_tags ON song.id = song_tags.song_id 
+WHERE lower(song.title) LIKE lower(?) OR lower(song.artist) LIKE lower(?)) AS anon_1 JOIN song_tags AS song_tags_1 ON anon_1.song_id = song_tags_1.song_id JOIN tag ON tag.id = song_tags_1.tag_id
+INFO:sqlalchemy.engine.Engine:[generated in 0.00007s] ('%Crown%', '%Crown%')
